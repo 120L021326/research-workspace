@@ -1,0 +1,117 @@
+{
+  "counts": {
+    "literature": 0,
+    "registered_experiment": 0,
+    "research_report": 0,
+    "route": 0
+  },
+  "entries": [],
+  "indexing_verifies_frozen_files": true,
+  "schema": "research-index-v1",
+  "scientific_outcomes_verified": false,
+  "sealed_report_ids": [],
+  "semantic_novelty_verified": false,
+  "sources": [
+    {
+      "bytes": 79,
+      "path": "literature/catalog.json",
+      "sha256": "535a6c8986d76ae2a16f32120b0cd13f5c050bf544b29fc4ed03ff3bf40c4f95"
+    },
+    {
+      "bytes": 74,
+      "path": "research/routes.json",
+      "sha256": "93caca740d5fdf2d896c89301eaa7230f58db6d4bb3b45045fbeaf0d88ac3fef"
+    },
+    {
+      "bytes": 2419,
+      "path": "research/runtime-manifest.json",
+      "sha256": "dd8d89dec342d4aaadd4a977f1779c276de3b19213bdcd445682868b8c0f2e45"
+    },
+    {
+      "bytes": 52921,
+      "path": "scripts/compute.py",
+      "sha256": "b62b719c1337a33569817859cc2b86a1086a2dfd441f19404f3e05666a7ab251",
+      "storage": "local"
+    },
+    {
+      "bytes": 9386,
+      "path": "scripts/evidence_store.py",
+      "sha256": "990bb8a7c5b9a4c3a09cf859d366bac3ac7f6f140f9a429725063a0ffe250cec",
+      "storage": "local"
+    },
+    {
+      "bytes": 51310,
+      "path": "scripts/research.py",
+      "sha256": "97c1f64f8b05215d7e76b25651e861f33c7c0d1d7d4fe04c699a85d497336266",
+      "storage": "local"
+    },
+    {
+      "bytes": 51938,
+      "path": "scripts/research_flow.py",
+      "sha256": "98af1d7fbbaa57743660033b83bf39ed13132f01cb7a9be1653a743b6d255ff3",
+      "storage": "local"
+    },
+    {
+      "bytes": 1943,
+      "path": "scripts/server/checker.py",
+      "sha256": "ae0ffb231fa5a3f2b00641ffdebec61a673bfd754e1146a02ef2a5f482f0132b",
+      "storage": "local"
+    },
+    {
+      "bytes": 10493,
+      "path": "scripts/server/resource_probe.py",
+      "sha256": "ab8c6d2b76ca46f92964be0664c76702f7d728cf659f4d025ce9b0b2f9071c94",
+      "storage": "local"
+    },
+    {
+      "bytes": 22254,
+      "path": "scripts/server/runner.py",
+      "sha256": "fd920481a48317b3f90f9080132ac6855a300491cc9673777ed3e3ed990b5f4f",
+      "storage": "local"
+    },
+    {
+      "bytes": 7390,
+      "path": "scripts/session_lifecycle.py",
+      "sha256": "3f4bed50e369c9c5fcacef119e3ac134ce06850daa3ef871ce3c8df5c32f9b7b",
+      "storage": "local"
+    },
+    {
+      "bytes": 45741,
+      "path": "tests/test_compute.py",
+      "sha256": "3b76e22a9afb43aeaa40c10fccd78c3e3c2440f87afb5a54d20fb9e0bf4759a4",
+      "storage": "local"
+    },
+    {
+      "bytes": 12552,
+      "path": "tests/test_evidence_store.py",
+      "sha256": "11248ec36fe243c57715c1852c370c7e55ebec0570e51fad284965f232e025db",
+      "storage": "local"
+    },
+    {
+      "bytes": 5205,
+      "path": "tests/test_reparse_compat.py",
+      "sha256": "9be71c17d87f185e9944bcb98181a22188f41da2f750244e2ec9f928787071cf",
+      "storage": "local"
+    },
+    {
+      "bytes": 35821,
+      "path": "tests/test_research_flow.py",
+      "sha256": "bb0fab931464de23e7c21b770a41686677a6a084dc84b33d63854039c37766fa",
+      "storage": "local"
+    },
+    {
+      "bytes": 43114,
+      "path": "tests/test_research_index.py",
+      "sha256": "78430ce1a17782a297283483ed5a39e3831241ff874c49b1d07b1346bd58ba70",
+      "storage": "local"
+    },
+    {
+      "bytes": 6772,
+      "path": "tests/test_session_lifecycle.py",
+      "sha256": "4ecfca5b270241a5e781800505fc93ea304b6dd97396c6d086e757a0a592f174",
+      "storage": "local"
+    }
+  ],
+  "unsealed_report_ids": [],
+  "warnings": []
+}

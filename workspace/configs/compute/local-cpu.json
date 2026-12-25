@@ -1,0 +1,7 @@
+{
+  "schema": "compute-profile-v1",
+  "backend": "local",
+  "enabled": true,
+  "description": "Bounded governance/tooling smoke only. Scientific CPU experiments, recomputation, preparation and builds run on authorized servers.",
+  "gpu_count": 0
+}

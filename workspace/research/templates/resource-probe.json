@@ -1,0 +1,15 @@
+{
+  "source": "template",
+  "backend": "REPLACE-WITH-haios-5090-OR-local",
+  "verified": false,
+  "verified_at_utc": "REPLACE-WITH-REAL-PROBE-TIME-UTC-Z",
+  "deadline_utc": "REPLACE-WITH-EFFECTIVE-CONTROL-UTC-Z",
+  "instance_bound_utc": "REPLACE-WITH-SOURCED-INSTANCE-BOUND-UTC-Z",
+  "platform_deadline_utc": null,
+  "identity": "REPLACE-WITH-VERIFIED-INSTANCE-OR-LOCAL-IDENTITY",
+  "project_root": "REPLACE-WITH-VERIFIED-ABSOLUTE-PROJECT-ROOT",
+  "workspace_scope": "whole_project_root",
+  "workspace_bytes": 0,
+  "gpu_available": false,
+  "gpu_count": 0
+}

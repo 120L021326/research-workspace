@@ -1,0 +1,46 @@
+{
+  "protocol": {
+    "path": "docs/REPLACE-WITH-FROZEN-PROTOCOL.md",
+    "sha256": "REPLACE-WITH-SHA256"
+  },
+  "study": {
+    "mechanism": "REPLACE-WITH-MECHANISM-ID",
+    "question": "填写本执行阶段能改变决定的具体未知；研究阶段判断与准入依据另写DECISION.md，不增加study_stage字段",
+    "intervention": "填写主要干预及固定条件",
+    "control": "填写匹配对照",
+    "data": "填写数据revision、样本清单SHA、划分与分母",
+    "model": "填写模型revision及资产身份",
+      "evaluation": "填写主指标、配对单位、统计判据和质量/成本边界；生命周期成本按实际计费口径含准备、执行、复算、导出/清理及计费等待，申请有效期与执行阶段软预计另写PLAN，不当作实扣额度或下载截止；新budget.time只估本轮尚需工作，已耗用另计累计账本；运行期上限依实际授权，HAIOS账号workspace释放前严格<250000000000B；局部诊断注明未覆盖系统条件"
+  },
+  "history_review": [
+    {
+      "path": "REPLACE-WITH-READ-PRIMARY-EVIDENCE",
+      "sha256": "REPLACE-WITH-SHA256",
+      "new_information": "填写实际读过的旧结论、解释边界及本次新增信息",
+      "stop_branch": "填写反证或无信息价值时停止/暂缓的机制与范围；未知或资源受阻不等于反证"
+    }
+  ],
+  "outcome_branches": {
+    "support": "填写满足本轮判据后补什么依据；诊断支持不自动选为正式主线",
+    "refute": "填写反对时停止的具体机制",
+    "inconclusive": "填写决定性缺口、有限追加的信息价值与停止/暂缓条件，不自动扩大实验或要求正结果"
+  },
+  "duplicate": {
+    "kind": "novel",
+    "rationale": "填写新增信息；有意复现则改为replication、bugfix或hardware_transfer并说明理由"
+  },
+  "budget": {
+    "time": {
+      "estimated_seconds": 0,
+      "reserve_fraction": 0.25
+    },
+    "storage": {
+      "workspace_bytes": 0,
+      "additional_bytes": 0,
+      "reserve_bytes": 1000000000,
+      "hard_limit_bytes": 250000000000,
+      "write_pause_bytes": 245000000000
+    }
+  },
+  "receipt": null
+}

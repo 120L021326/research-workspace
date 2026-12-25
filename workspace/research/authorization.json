@@ -1,0 +1,11 @@
+{
+  "schema": "research-authorization-v1",
+  "authorized": false,
+  "source": {"kind": "awaiting_direct_user_task", "quote": null},
+  "allowed_backends": [],
+  "allowed_mechanisms": [],
+  "max_gpus_per_experiment": 0,
+  "max_experiment_seconds": 0,
+  "max_total_gpu_seconds": 0,
+  "expires_at_utc": null
+}

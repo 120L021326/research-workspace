@@ -1,0 +1,119 @@
+{
+  "schema": "compute-protocol-v1",
+  "purpose": "research",
+  "launch": {
+    "script": "scripts/REPLACE_WITH_FROZEN_DRIVER.py",
+    "script_sha256": "REPLACE_WITH_SHA256",
+    "args": [],
+    "counts_file": "execution_counts.json"
+  },
+  "scientific": {
+    "schema": "research-scientific-protocol-v1",
+    "claim_scope": "feasibility",
+    "execution_layout": {
+      "source_manifest_base": "local_workspace_root",
+      "project_root_binding": "verified_resource_receipt.project_root",
+      "run_root_binding": "execution.run_path",
+      "asset_reuse_policy": "read_only_verified_identity_from_asset_lock"
+    },
+    "study": {
+      "mechanism": "REPLACE_WITH_ONE_MECHANISM_ID",
+      "question": "填写本轮实际执行范围及能改变继续/调整/停止决定的具体未知；研究阶段判断另写DECISION.md，不新增机器状态",
+      "intervention": "填写唯一主要干预和具体竞争解释",
+      "control": "填写最强可比基线及现有batch/cache/reuse边界",
+      "data": "填写revision、分区、样本清单SHA、输入输出和任务语义",
+      "model": "填写模型/算法/资产身份；无模型时明确not_applicable",
+      "evaluation": "填写本轮主质量/成本指标、配对单位、分母与计时边界；局部诊断注明未覆盖项，系统收益覆盖完整成本"
+    },
+    "frozen_evidence": [
+      {
+        "role": "source_manifest",
+        "path": "docs/protocols/REPLACE_ID/source-manifest.json",
+        "sha256": "REPLACE_WITH_SHA256"
+      },
+      {
+        "role": "data_manifest",
+        "path": "docs/protocols/REPLACE_ID/data-manifest.json",
+        "sha256": "REPLACE_WITH_SHA256"
+      },
+      {
+        "role": "environment",
+        "path": "docs/protocols/REPLACE_ID/environment.json",
+        "sha256": "REPLACE_WITH_SHA256"
+      },
+      {
+        "role": "baseline",
+        "path": "docs/protocols/REPLACE_ID/baseline-review.md",
+        "sha256": "REPLACE_WITH_SHA256"
+      },
+      {
+        "role": "asset_lock",
+        "path": "docs/protocols/REPLACE_ID/asset-lock.json",
+        "sha256": "REPLACE_WITH_SHA256"
+      }
+    ],
+    "denominator": {
+      "unit": "填写实际work unit，例如sample/query/frame；不得写process",
+      "expected_count": null,
+      "manifest_role": "data_manifest",
+      "statistical_unit": "填写group/sequence及配对ID，避免把相关单位当独立样本",
+      "failed_units": "retain_in_primary_denominator",
+      "exclusion_rule": "填写事前排除规则及其冻结清单；运行后失败/超时不删出分母"
+    },
+    "required_execution_counts": [
+      "planned_units",
+      "attempted_units",
+      "completed_units",
+      "failed_units",
+      "skipped_units"
+    ],
+    "expected_execution_counts": {
+      "planned_units": null,
+      "attempted_units": null,
+      "completed_units": null,
+      "failed_units": null,
+      "skipped_units": null
+    },
+    "primary_metric": {
+      "name": "填写真实主指标名，并与quality_gates的metric一致",
+      "unit": "填写物理/任务单位",
+      "aggregation": "填写配对差异、置信区间或统计规则，以及失败/超时计入方式",
+      "timing_boundary": "填写setup/steady-state及输入准备、index、transfer、fallback、返回边界；生命周期按真实计费起点到终态另计准备、复算、导出、清理及计费等待，不能从launcher重置；申请有效期不等于实际使用额度，执行阶段软预计不是截止，具体时间规则引用docs/COMPUTE.md"
+    },
+    "quality_gates": [
+      {
+        "metric": "REPLACE_WITH_PRIMARY_QUALITY_METRIC",
+        "unit": "REPLACE_WITH_UNIT",
+        "direction": "max",
+        "threshold": null,
+        "comparison": "填写匹配baseline及公平条件；机器只核门槛结构，分析才判断效果",
+        "source": "填写应用容差、数值参考误差或匹配基线噪声依据；不能在看结果后改"
+      }
+    ],
+    "decision_branches": {
+      "support": "填写达到本轮冻结质量/成本判据后，继续补哪项决定性依据；诊断不自动证明正式主线或完整正收益",
+      "refute": "填写被否定的机制/负载及具体停止条件；不追加无信息配置搜索",
+      "inconclusive": "填写决定性缺失证据、追加信息价值、有限成本上限与暂缓/终止条件；不自动扩范围或强求正结果"
+    },
+    "persistence": {
+      "output_paths": [
+        "execution_counts.json",
+        "raw-results.jsonl",
+        "metrics.json"
+      ],
+      "checkpoint_policy": "填写短探针无需checkpoint的理由，或间隔、原子写入、输入/协议/源码身份与恢复规则",
+      "durability_evidence": "填写真实持久目录/volume来源；未核验写unknown，不把容器缓存称为持久",
+      "capacity_accounting": "分别核项目运行期授权/物理容量和整个当前用户账号持久挂载；HAIOS账号NFS限额250GB，运行期另核实际quota与物理余量，释放前allocated/apparent较大值须严格<250000000000B；完整扫描未知/不全不通过，不用共享df替代账号字节/quota",
+      "export_before_release": "填写必要原结果复算/封存、本地导出包清单与SHA/审核范围、获准大资产处置范围、账号完整容量回执及停止/终态；每个执行阶段收束精简按docs/CLEANUP.md，不自动释放实例；HAIOS释放前账号挂载严格<250000000000B"
+    },
+    "review_scope": {
+      "claimed": [
+        "填写本轮实际能够核验的身份、计数、数值参考、质量及成本范围"
+      ],
+      "excluded": [
+        "填写尚未验证的真实任务/目标设备/能量/新颖性等边界"
+      ],
+      "independent_recompute": "填写审核者如何从原始结果、冻结单位清单和评分实现独立复算，及审核不能证明的范围"
+    }
+  }
+}

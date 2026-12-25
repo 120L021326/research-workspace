@@ -1,0 +1,14 @@
+{
+  "schema": "compute-profile-v1",
+  "backend": "5090",
+  "enabled": false,
+  "description": "No inherited host, port, identity, deadline or GPU permission.",
+  "ssh_alias": null,
+  "project_root": null,
+  "python_bin": null,
+  "expected_identity": null,
+  "deadline_utc": null,
+  "deadline_source": null,
+  "deadline_evidence": null,
+  "gpu_count": 0
+}

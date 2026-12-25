@@ -1,0 +1,3 @@
+# Hashes in the workspace index refer to file bytes. Do not convert on checkout.
+* text=auto eol=lf
+/workspace/** -text

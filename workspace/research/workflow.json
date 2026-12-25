@@ -1,0 +1,17 @@
+{
+  "schema": "research-workflow-v1",
+  "lifecycle": "active",
+  "scientific_execution": "server_only",
+  "server_storage_configured": false,
+  "authorization": {
+    "path": "research/authorization.json",
+    "sha256": "e6bbd76ca245674e33c9f350b7072c2af9f04396c444258a50299082d5eb14d7"
+  },
+  "max_concurrent": 1,
+  "receipt_max_age_seconds": 3600,
+  "storage_limits": {
+    "hard_limit_bytes": 250000000000,
+    "write_pause_bytes": 245000000000,
+    "reserve_bytes": 1000000000
+  }
+}

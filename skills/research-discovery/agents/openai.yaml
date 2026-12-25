@@ -1,0 +1,6 @@
+interface:
+  display_name: "研究发现与查新"
+  short_description: "筛选前沿论文、构造可检验假设、查新并衔接项目服务器实验"
+  default_prompt: "使用 $research-discovery，结合当前项目的目标与证据筛选论文、深化 idea，并把有价值的诊断交给项目 workspace。"
+policy:
+  allow_implicit_invocation: true

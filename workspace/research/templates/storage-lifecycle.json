@@ -1,0 +1,14 @@
+{
+  "schema": "server-storage-lifecycle-v1",
+  "backend": "haios",
+  "scope_kind": "account_workspace",
+  "account_id": "REPLACE-WITH-CURRENT-ACCOUNT",
+  "storage_scope": "REPLACE-WITH-ACTUAL-ACCOUNT-MOUNT-ROOT",
+  "account_mount_source": "REPLACE-WITH-VERIFIED-ACCOUNT-MOUNT-SOURCE",
+  "release_limit_bytes": 250000000000,
+  "observation_max_age_seconds": 300,
+  "source_evidence": {
+    "path": "REPLACE-WITH-REAL-WORKSPACE-RELATIVE-USER-POLICY-RECEIPT",
+    "sha256": "REPLACE-WITH-REAL-SHA256"
+  }
+}

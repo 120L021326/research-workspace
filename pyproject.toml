@@ -1,0 +1,15 @@
+[project]
+name = "research-workspace"
+version = "0.1.0"
+description = "Generate an independent research workspace with evidence and experiment checks"
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = ["pytest>=8,<10"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "workspace/tests"]

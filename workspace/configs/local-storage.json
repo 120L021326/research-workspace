@@ -1,0 +1,11 @@
+{
+  "schema": "local-storage-policy-v1",
+  "budget_bytes": 2000000000,
+  "purpose": "Bound simultaneous authorized temporary transfer files, including partial and duplicate copies; workspace code and necessary evidence are accounted separately.",
+  "large_assets_default_location": "authorized_server",
+  "scientific_execution_location": "authorized_server",
+  "local_scientific_environment_installation_allowed": false,
+  "automatic_deletion": false,
+  "scope": "transfer",
+  "directory": "tmp/transfers"
+}

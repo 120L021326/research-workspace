@@ -1,0 +1,20 @@
+{
+  "schema": "compute-storage-observation-v1",
+  "backend": "haios",
+  "scope_kind": "account_workspace",
+  "account_id": "REPLACE-WITH-CURRENT-ACCOUNT",
+  "storage_scope": "REPLACE-WITH-ACTUAL-ACCOUNT-MOUNT-ROOT",
+  "identity": "REPLACE-WITH-FRESH-VERIFIED-IDENTITY",
+  "workload_id": "REPLACE-WITH-CURRENT-WORKLOAD-ID",
+  "workload_name": "REPLACE-WITH-CURRENT-WORKLOAD-NAME",
+  "scope_mount_source": "REPLACE-WITH-VERIFIED-ACCOUNT-MOUNT-SOURCE",
+  "accounting_complete": false,
+  "nested_mounts": [],
+  "checked_at_utc": "REPLACE-WITH-REAL-MEASUREMENT-TIME-UTC-Z",
+  "allocated_bytes": null,
+  "apparent_bytes": null,
+  "source_evidence": {
+    "path": "REPLACE-WITH-REAL-WORKSPACE-RELATIVE-COMPUTE-INSPECTION",
+    "sha256": "REPLACE-WITH-REAL-SHA256"
+  }
+}

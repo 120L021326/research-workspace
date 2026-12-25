@@ -1,0 +1,17 @@
+{
+  "schema": "compute-profile-v1",
+  "backend": "haios",
+  "enabled": false,
+  "description": "Bind only a current, explicitly authorized workload after live discovery.",
+  "workload_id": null,
+  "workload_name": null,
+  "ssh_alias": null,
+  "project_root": null,
+  "storage_scope": "/workspace",
+  "python_bin": null,
+  "expected_identity": null,
+  "deadline_utc": null,
+  "deadline_source": null,
+  "deadline_evidence": null,
+  "gpu_count": 0
+}
