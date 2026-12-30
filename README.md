@@ -2,20 +2,34 @@
 
 为实验室同学创建独立的科研工作区。输入项目名、标题和研究目标，生成一份带有研究流程、实验登记工具和证据检查的项目。可以先做文献调研，等有了明确的实验计划和算力授权，再接入服务器。
 
-**[下载 main 源码包](https://github.com/120L021326/research-workspace/archive/refs/heads/main.zip)** · [历史发布与校验值](https://github.com/120L021326/research-workspace/releases) · [研究流程](workspace/research/WORKFLOW.md) · [HAIOS 命令](skills/managing-haios-workloads/references/cli-contract.md)
+**[下载 v0.1.1 完整源码包](https://github.com/120L021326/research-workspace/releases/download/v0.1.1/research-workspace-v0.1.1.zip)** · [SHA-256 校验文件](https://github.com/120L021326/research-workspace/releases/download/v0.1.1/SHA256SUMS.txt) · [发布说明](https://github.com/120L021326/research-workspace/releases/tag/v0.1.1) · [研究流程](workspace/research/WORKFLOW.md) · [HAIOS 命令](skills/managing-haios-workloads/references/cli-contract.md)
+
+**v0.1.1 新增 HAIOS 双入口支持。** 公网和校园网分别保存登录会话与可选的 Windows 凭据。只用公网的用户可继续沿用 v0.1.0 的登录方式。校园网用户请参阅[配置与登录](#需要-haios-时)。
 
 ## 第一次使用
 
 Windows x64 用户准备好 Python 3.10 及以上版本、PowerShell 5.1 及以上版本和 .NET Framework 4.8。推荐 Python 3.12。生成器只用 Python 标准库。HAIOS 客户端在本机从 C# 源码编译，无需下载旧版 CLI、Rust 或额外的 Python 包。
 
-解压完整源码包，进入含有 `install.ps1` 的目录。当前 `main` 包含双入口 CLI，历史版本 `v0.1.0` 只包含单入口 CLI。也可用 Git 获取当前代码。
+下载上方的 `research-workspace-v0.1.1.zip` 和 `SHA256SUMS.txt` 到同一目录，在该目录用 PowerShell 核对下载内容。校验文件仅对应这个发布包，GitHub 自动生成的 Source code 归档使用不同的封装格式。
 
 ```powershell
-git clone --branch main https://github.com/120L021326/research-workspace.git
+$zip = 'research-workspace-v0.1.1.zip'
+$expected = ((Get-Content -LiteralPath .\SHA256SUMS.txt -Raw).Trim() -split '\s+')[0]
+if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $expected) { throw 'SHA-256 mismatch' }
+Expand-Archive -LiteralPath $zip -DestinationPath .
+Set-Location .\research-workspace-v0.1.1
+```
+
+也可以用 Git 获取同一个版本。
+
+```powershell
+git clone --branch v0.1.1 --depth 1 https://github.com/120L021326/research-workspace.git
 cd research-workspace
 ```
 
-**第一次安装并创建项目**，在 PowerShell 里执行下面一行。把示例的三个参数换成自己的题目。
+**从 v0.1.0 升级**时，保留已生成的研究项目。在新版源码目录运行 `.\haios\Build.ps1`，再用 `.\build\haios.exe --version` 核对版本。备份旧客户端和自定义技能后，按需替换原安装位置的 `haios.exe` 和 `managing-haios-workloads` 技能。原公网会话可继续使用。
+
+**第一次安装并创建项目**时，在 PowerShell 里执行下面一行。把示例的三个参数换成自己的题目。
 
 ```powershell
 .\install.ps1 -Name kv-study -Title "长上下文推理研究" -Objective "比较不同上下文长度下 KV 缓存的显存占用与质量损失" -AddToPath
