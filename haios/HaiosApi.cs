@@ -33,18 +33,29 @@ internal sealed partial class Api : IDisposable
     private string csrf;
     private byte[] loaded;
 
-    internal Api(string site, HttpMessageHandler transport = null)
+    internal Api(string site, HttpMessageHandler transport, SiteProfiles sites=null, bool probeOnly=false)
     {
         Uri uri;
         if (!Uri.TryCreate(site, UriKind.Absolute, out uri) || uri.Scheme != "https" ||
             uri.UserInfo.Length != 0 || uri.Query.Length != 0 || uri.Fragment.Length != 0 || uri.AbsolutePath != "/")
             throw new ArgumentException("Enter an HTTPS server origin, for example https://cluster.example.org");
         Origin = uri;
-        var handler = transport ?? new HttpClientHandler { AllowAutoRedirect = false, CookieContainer = jar,
-            AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate };
-        http = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(35) };
+        if (transport==null)
+        {
+            var handler = new HttpClientHandler { AllowAutoRedirect = false, CookieContainer = jar,
+                UseCookies = !probeOnly, AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate };
+            if (sites.Campus!=null) sites.Campus.Configure(handler,uri);
+            transport = new SiteRequestGuard(handler,uri,probeOnly,sites);
+        }
+        http = new HttpClient(transport) { Timeout = TimeSpan.FromSeconds(probeOnly ? 12 : 35) };
         http.DefaultRequestHeaders.Accept.ParseAdd("application/json");
         http.DefaultRequestHeaders.UserAgent.ParseAdd("haios-local/0.1.2-v2");
+    }
+    internal static void Probe(string origin,SiteProfiles sites)
+    {
+        // A fresh client has no session, saved login, request body, or cookies.
+        using (var probe=new Api(origin,null,sites,true))
+            RequiredText(probe.SendJson("GET","auth/csrf/"),"csrf_token");
     }
     internal void Authenticate(string username, string password)
     {
@@ -88,7 +99,8 @@ internal sealed partial class Api : IDisposable
                         catch (Exception) { }
                     throw new ApiError(status, method + " " + url.AbsolutePath + " returned HTTP " + status +
                         (Regex.IsMatch(code, @"^[a-zA-Z0-9_.-]+$") ? " (" + code + ")" : "") +
-                        (status == 401 ? ". Run haios login." : ""));
+                        (status == 401 && store!=null && !route.StartsWith("auth/",StringComparison.Ordinal) ?
+                            ". Run "+store.Command+" login." : ""));
                 }
                 if (status == 204) { PersistRenewal(res); return new Row(); }
                 if (type != "application/json") throw new InvalidDataException("Expected JSON at " + url.AbsolutePath + "; received " + type);
@@ -134,9 +146,9 @@ internal sealed partial class Api : IDisposable
         if (String.IsNullOrWhiteSpace(text)) throw new InvalidDataException("Missing response field: " + key);
         return text;
     }
-    private static T Locked<T>(Func<T> operation)
+    internal static T Locked<T>(Func<T> operation, string suffix="")
     {
-        using (var mutex = new Mutex(false, @"Local\HaiosV2SessionStore"))
+        using (var mutex = new Mutex(false, @"Local\HaiosV2SessionStore"+suffix))
         {
             try { mutex.WaitOne(); } catch (AbandonedMutexException) { }
             try { return operation(); } finally { mutex.ReleaseMutex(); }

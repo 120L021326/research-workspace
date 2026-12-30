@@ -2,16 +2,16 @@
 
 为实验室同学创建独立的科研工作区。输入项目名、标题和研究目标，生成一份带有研究流程、实验登记工具和证据检查的项目。可以先做文献调研，等有了明确的实验计划和算力授权，再接入服务器。
 
-**[下载 v0.1.0 完整源码包](https://github.com/120L021326/research-workspace/releases/download/v0.1.0/research-workspace-v0.1.0.zip)** · [版本与校验值](https://github.com/120L021326/research-workspace/releases/tag/v0.1.0) · [研究流程](workspace/research/WORKFLOW.md) · [HAIOS 命令](skills/managing-haios-workloads/references/cli-contract.md)
+**[下载 main 源码包](https://github.com/120L021326/research-workspace/archive/refs/heads/main.zip)** · [历史发布与校验值](https://github.com/120L021326/research-workspace/releases) · [研究流程](workspace/research/WORKFLOW.md) · [HAIOS 命令](skills/managing-haios-workloads/references/cli-contract.md)
 
 ## 第一次使用
 
 Windows x64 用户准备好 Python 3.10 及以上版本、PowerShell 5.1 及以上版本和 .NET Framework 4.8。推荐 Python 3.12。生成器只用 Python 标准库。HAIOS 客户端在本机从 C# 源码编译，无需下载旧版 CLI、Rust 或额外的 Python 包。
 
-解压完整源码包，进入含有 `install.ps1` 的目录。也可用 Git 获取同一版。
+解压完整源码包，进入含有 `install.ps1` 的目录。当前 `main` 包含双入口 CLI，历史版本 `v0.1.0` 只包含单入口 CLI。也可用 Git 获取当前代码。
 
 ```powershell
-git clone --branch v0.1.0 https://github.com/120L021326/research-workspace.git
+git clone --branch main https://github.com/120L021326/research-workspace.git
 cd research-workspace
 ```
 
@@ -71,17 +71,30 @@ python -B -X utf8 scripts/compute.py --help
 
 ## 需要 HAIOS 时
 
-这是独立的 Windows 客户端，公开版标识为 `0.1.2+workspace.api-v2.4`。取得平台访问权限后，向管理员核对 HTTPS 站点根地址。首次登录时在本人交互终端输入地址、用户名和密码。不要把密码发给聊天助手。
+独立 Windows 客户端的版本标识为 `0.1.2+workspace.api-v2.5`。初始默认入口为 `public`，兼容原版的公网登录与会话。仓库不预设任何学校的地址或证书。只使用公网时，运行以下命令，在自己的交互终端按提示输入经管理员核实的 HTTPS 根地址、用户名和密码。
 
 ```powershell
 haios --version
-haios exp create --help
-haios login
-haios auth status
-haios exp list --json
+haios site list
+haios --site public login
+haios --site public auth status
+haios --site public exp list --json
 ```
 
-- 普通登录保存当前 Windows 用户的加密会话。仅在个人可信设备上按需使用 `haios login --remember`。已有兼容客户端时，会共用 `%USERPROFILE%\.haios` 会话目录及同一 Windows 凭据项。详见[认证、续期和退出](skills/managing-haios-workloads/references/cli-contract.md)。
+**校园网入口可选。** 向管理员取得校园网 HTTPS 根地址，并通过独立渠道核对服务器证书的 SHA-256 指纹。以下示例先保存本机配置并匿名探测，成功后确认指纹并进入交互式登录。请在每行提示出现后输入实际值。
+
+```powershell
+$campus = Read-Host '校园网 HTTPS 根地址（含端口）'
+$pin = Read-Host '已独立核实的服务器证书 SHA-256（64 个十六进制字符）'
+haios site configure campus $campus $pin
+if ($LASTEXITCODE -eq 0) { haios site probe campus }
+if ($LASTEXITCODE -eq 0) { haios site trust campus $pin }
+if ($LASTEXITCODE -eq 0) { haios --site campus login }
+if ($LASTEXITCODE -eq 0) { haios --site campus auth status }
+```
+
+- `--site campus` 或 `--site public` 仅对本条命令生效。运行 `haios site use campus` 持久切换默认入口，运行 `haios site use public` 切回。已有脚本如需固定入口，把 `--site` 放在子命令之前。两个入口不会自动互相重试。
+- 两个入口分别保存加密会话和可选的 Windows 凭据。普通登录只保存会话。个人可信设备可选用 `haios --site campus login --remember`。不要将密码发到聊天或写入脚本。详见[入口配置、指纹确认与退出](skills/managing-haios-workloads/references/cli-contract.md)。
 - CLI 支持 Task、Job、Experiment。工作区 `compute.py` 目前只接了 HAIOS Experiment 的发现和配置后的只读观察。`exp stop` 请求快照暂停，依赖站点支持。`exp delete` 用于释放资源。
 - 新项目科学执行默认关闭，GPU 预算为零。模板规定科学实验与准备在获准服务器上进行。先核验实际挂载、权限、费用和时间边界。模板采用的 2 GB 本地中转预算、250 GB 账号退出门槛和 48 小时申请建议不代表平台承诺。250 GB 门槛还写在校验代码里，迁移到不同规则的站点时须同步适配。
 - 远端部署、运行、证据取回和资源释放需要每个项目按实际环境接入验收。安装程序不会代办这些操作。
@@ -91,7 +104,7 @@ haios exp list --json
 - 若 Windows 阻止执行下载的脚本，请先核对包的 SHA-256 和源码，并遵循所在组织的执行策略。也可直接使用 Python 生成器。
 - 若 `python` 指向 Microsoft Store 占位程序，传入 `-Python` 指向实际的 `python.exe`，或用 `py -3` 运行生成器。安装脚本会优先查找 `py.exe`。
 - 已有项目或同名工具时，另选目标目录，或只运行所需步骤。若最后一步生成失败，已安装的组件会保留，修正参数后单独运行生成器即可。
-- 升级前先比对并备份自己的修改。卸载时只移除本次安装的两个技能目录、CLI 及其许可证和自己添加的 PATH 条目。保留已有研究项目。需要清除保存的 HAIOS 会话和凭据时，由本人在移除程序前执行 `haios logout --forget`。
+- 升级前先比对并备份自己的修改。卸载时只移除本次安装的两个技能目录、CLI 及其许可证和自己添加的 PATH 条目。保留已有研究项目。如需清除保存的会话和凭据，由本人在卸载前分别执行 `haios --site public logout --forget` 和 `haios --site campus logout --forget`。`haios site untrust campus` 可另行撤销指纹确认。
 - 分享新项目之前，检查实际路径、项目指令、账号信息、环境配置、日志及实验资产的可公开范围。创建记录含本机绝对路径，默认由生成项目的 `.gitignore` 排除。
 
 ### 开发者验证

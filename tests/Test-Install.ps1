@@ -21,7 +21,12 @@ foreach ($item in 'skills\research-discovery\SKILL.md','skills\research-discover
     'demo workspace\LICENSE','demo workspace\.gitattributes','cli bin\haios.exe') {
     if (-not (Test-Path -LiteralPath (Join-Path $WorkDir $item) -PathType Leaf)) { throw "Missing $item" }
 }
-& (Join-Path $WorkDir 'cli bin\haios.exe') exp create --help
+$installed = Join-Path $WorkDir 'cli bin\haios.exe'
+$version = & $installed --version
+if ($LASTEXITCODE -ne 0 -or $version -ne 'haios 0.1.2+workspace.api-v2.5') { throw 'Unexpected CLI version' }
+$siteHelp = & $installed site --help
+if ($LASTEXITCODE -ne 0 -or ($siteHelp -join ' ') -notmatch 'site configure campus') { throw 'Site help failed' }
+& $installed --site campus exp create --help
 if ($LASTEXITCODE) { throw 'CLI help failed' }
 & $Python -B -X utf8 (Join-Path $options.Target 'scripts\research.py') check
 if ($LASTEXITCODE) { throw 'Workspace check failed' }

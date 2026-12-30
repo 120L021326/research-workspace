@@ -15,17 +15,34 @@ internal sealed class SessionStore
     internal readonly string FileName;
     internal readonly LoginVault Vault;
     internal readonly Func<string,Api> Create;
-    internal SessionStore(string folder, LoginVault vault, Func<string,Api> create)
+    private readonly string expectedOrigin;
+    internal readonly string Profile;
+    private readonly string excludedOrigin;
+    internal string Command { get { return "haios --site "+Profile; } }
+    internal SessionStore(string folder, LoginVault vault, Func<string,Api> create,
+        string profile="public",string origin=null,string excluded=null)
     {
         FileName=Path.Combine(folder,"v2-session.dpapi");
         Vault=vault;
         Create=create;
+        expectedOrigin=origin;
+        excludedOrigin=excluded;
+        Profile=profile;
+    }
+    internal void CheckSite(string origin)
+    {
+        if ((expectedOrigin!=null && origin!=expectedOrigin) || origin==excludedOrigin ||
+            (Profile=="campus" && expectedOrigin==null))
+            throw new InvalidDataException("Session belongs to another site. Check haios site list and sign in separately.");
+    }
+    internal T Locked<T>(Func<T> operation)
+    {
+        return Api.Locked(operation,Profile=="campus" ? "-campus" : "");
     }
 }
 
 internal sealed partial class Api
 {
-    private static readonly SessionStore DefaultStore = new SessionStore(Home,new LoginVault(LoginVault.Target),site=>new Api(site));
     private SessionStore store;
     private bool remember;
     private string cookieSnapshot;
@@ -78,32 +95,47 @@ internal sealed partial class Api
     }
     private Row State(Row[] cookies)
     {
-        return new Row {{"server",Site},{"username",Username},{"csrf",csrf},{"cookies",cookies},{"remember",remember}};
+        return new Row {{"profile",store.Profile},{"server",Site},{"username",Username},{"csrf",csrf},{"cookies",cookies},{"remember",remember}};
     }
-    internal void SaveLogin(bool enable, string password, SessionStore destination=null)
+    internal void SaveLogin(bool enable, string password, SessionStore destination)
     {
+        destination.CheckSite(Site);
         var cookies=ExportCookies();
         if (cookies.Length==0 || String.IsNullOrEmpty(Username) || String.IsNullOrEmpty(csrf))
             throw new InvalidDataException("No verified HAIOS session to save.");
-        store=destination ?? DefaultStore;
+        store=destination;
         remember=enable;
-        Locked(()=>{
+        store.Locked(()=>{
             if (enable) store.Vault.Put(Site,Username,password);
             try { Commit(State(cookies)); }
             catch { if (enable) store.Vault.Forget(); throw; }
             return true;
         });
     }
-    internal static bool HasSession() { return File.Exists(DefaultStore.FileName); }
-    internal static Api Load(SessionStore source=null)
+    private static string ProfileOrigin(SessionStore files,Row state)
     {
-        var files=source ?? DefaultStore;
-        byte[] bytes=Locked(()=>File.Exists(files.FileName) ? File.ReadAllBytes(files.FileName) : null);
-        if (bytes==null) throw new InvalidOperationException("No v2 session saved. Run haios login.");
+        if (state.ContainsKey("profile") && RequiredText(state,"profile")!=files.Profile)
+            throw new InvalidDataException("Session belongs to another profile.");
+        return SiteProfiles.NormalizeOrigin(RequiredText(state,"server"));
+    }
+    // Only compare origins while configuring an existing profile. Never construct a client
+    // with the old session's cookies before the profile has been bound to that origin.
+    internal static string SavedOrigin(SessionStore files)
+    {
+        return files.Locked(()=>File.Exists(files.FileName) ?
+            ProfileOrigin(files,Decrypt(File.ReadAllBytes(files.FileName))) : null);
+    }
+    internal static Api Load(SessionStore files)
+    {
+        byte[] bytes=files.Locked(()=>File.Exists(files.FileName) ? File.ReadAllBytes(files.FileName) : null);
+        if (bytes==null) throw new InvalidOperationException("No session saved. Run "+files.Command+" login.");
         var state=Decrypt(bytes);
-        var api=files.Create(RequiredText(state,"server"));
+        string server=ProfileOrigin(files,state);
+        files.CheckSite(server);
+        var api=files.Create(server);
         try
         {
+            files.CheckSite(api.Site);
             api.store=files;
             api.loaded=bytes;
             api.Username=RequiredText(state,"username");
@@ -132,14 +164,14 @@ internal sealed partial class Api
         // Do not repeat successful writes or lose their receipts on a local storage error.
         try
         {
-            Locked(()=>{
+            store.Locked(()=>{
                 var cookies=ExportCookies();
                 if (cookies.Length!=0 && Json.Serialize(cookies)!=cookieSnapshot && Current())
                     Commit(State(cookies));
                 return true;
             });
         }
-        catch (Exception) { Console.Error.WriteLine("Warning: could not persist the renewed session. Check haios auth status."); }
+        catch (Exception) { Console.Error.WriteLine("Warning: could not persist the renewed session. Check "+store.Command+" auth status."); }
     }
     private T WithSession<T>(bool replayable, Func<Api,T> send)
     {
@@ -148,7 +180,7 @@ internal sealed partial class Api
         catch (ApiError e)
         {
             if (!replayable || e.Status!=401 || loaded==null || used!=this) throw;
-            var next=Locked(()=>{
+            var next=store.Locked(()=>{
                 if (replacement!=null) return replacement;
                 if (recoveryAttempted) return null;
                 recoveryAttempted=true;
@@ -175,7 +207,7 @@ internal sealed partial class Api
         if (String.IsNullOrEmpty(password))
         {
             DisableRemember();
-            throw new InvalidOperationException("No matching Windows credential. Run haios login --remember.");
+            throw new InvalidOperationException("No matching Windows credential. Run "+store.Command+" login --remember.");
         }
         var fresh=store.Create(Site);
         try
@@ -196,7 +228,7 @@ internal sealed partial class Api
             if (e.Status>=400 && e.Status<500)
             {
                 DisableRemember();
-                throw new InvalidOperationException("Automatic sign-in refused (HTTP "+e.Status+"). Disabled until haios login --remember.");
+                throw new InvalidOperationException("Automatic sign-in refused (HTTP "+e.Status+"). Disabled until "+store.Command+" login --remember.");
             }
             throw;
         }
@@ -204,7 +236,7 @@ internal sealed partial class Api
         {
             fresh.Dispose();
             DisableRemember();
-            throw new InvalidDataException("Automatic login could not verify the session. Run haios login --remember.");
+            throw new InvalidDataException("Automatic login could not verify the session. Run "+store.Command+" login --remember.");
         }
         catch { fresh.Dispose(); throw; }
         finally { password=null; }
@@ -216,10 +248,9 @@ internal sealed partial class Api
         state["remember"]=false;
         Commit(state);
     }
-    internal static int Status(bool local, SessionStore source=null)
+    internal static int Status(bool local, SessionStore files)
     {
-        var files=source ?? DefaultStore;
-        if (!File.Exists(files.FileName)) { Console.WriteLine("Signed out. Auto-login: off."); return 1; }
+        if (!File.Exists(files.FileName)) { Console.WriteLine("Signed out. Auto-login: off. To sign in: "+files.Command+" login"); return 1; }
         using (var api=Load(files))
         {
             Console.WriteLine("Server: "+api.Site+"\nAccount: "+api.Username);
@@ -246,10 +277,9 @@ internal sealed partial class Api
             return result;
         }
     }
-    internal static void SignOut(bool forget, SessionStore source=null)
+    internal static void SignOut(bool forget, SessionStore files)
     {
-        var files=source ?? DefaultStore;
-        using (var api=Locked(()=>{
+        using (var api=files.Locked(()=>{
             Api current=null;
             try
             {
@@ -266,6 +296,10 @@ internal sealed partial class Api
             api.loaded=null;
             try { api.SendJson("POST","auth/logout/"); }
             catch (ApiError e) { if (e.Status!=401) throw; }
+            catch (InvalidOperationException e)
+            {
+                throw new InvalidOperationException("Local session cleared. Server logout was blocked. "+e.Message,e);
+            }
         }
     }
 }

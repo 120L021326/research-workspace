@@ -3,7 +3,7 @@ using System.ComponentModel;
 using System.IO;
 using System.Runtime.InteropServices;
 
-// One application-specific, local Windows user entry. Never enumerate other credentials.
+// One fixed entry per site for this Windows user. Never enumerate other credentials.
 internal sealed class LoginVault
 {
     internal const string Target = "HAIOS.CLI/v2/remembered-login";

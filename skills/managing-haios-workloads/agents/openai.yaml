@@ -1,4 +1,4 @@
 interface:
   display_name: "HAIOS 工作负载与 CLI 适配"
-  short_description: "管理 HAIOS 工作负载，适配新版 API 并验证本机 CLI"
+  short_description: "管理 HAIOS 公网和校园网会话与工作负载，适配 API 并验证本机 CLI"
   default_prompt: "请使用 $managing-haios-workloads，按本次请求管理 HAIOS 工作负载，或适配并验证本机 CLI。"
